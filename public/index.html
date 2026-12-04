@@ -75,11 +75,11 @@
       <button id="tabReg">注册</button>
     </div>
     <div id="regExtra" class="hidden">
-      <label>邀请码（填对即成为正式用户，可上传）</label>
+      <label>邀请码</label>
       <input type="text" id="invite" placeholder="留空则注册为普通用户">
     </div>
     <label>邮箱</label>
-    <input type="email" id="email" placeholder="you@example.com" autocomplete="username">
+    <input type="email" id="email" placeholder="nanpuxi@qq.com" autocomplete="username">
     <label>密码</label>
     <input type="password" id="pwd" placeholder="至少 6 位" autocomplete="current-password">
     <div class="msg" id="authMsg"></div>
@@ -116,7 +116,7 @@
 
 <script>
 /* ============ 配置：改成你的 Netlify Identity 端点 ============ */
-var IDENTITY_URL = '';   // 例如 'https://ho.nanpuxi.top/.netlify/identity'
+var IDENTITY_URL = 'https://fnpc.netlify.app/.netlify/identity';   // 例如 'https://ho.nanpuxi.top/.netlify/identity'
 /* ========================================================== */
 
 var $ = function(id){ return document.getElementById(id); };
