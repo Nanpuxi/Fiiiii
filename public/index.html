@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📁 文件库</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --text:#1f2937; --sub:#6b7280;
+    --line:#e5e7eb; --brand:#2563eb; --brand-d:#1d4ed8;
+    --ok:#16a34a; --warn:#dc2626; --shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  [data-theme="dark"]{
+    --bg:#0f1115; --card:#1a1d24; --text:#e5e7eb; --sub:#9ca3af;
+    --line:#2d3139; --brand:#3b82f6; --brand-d:#2563eb; --shadow:none;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:780px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:20px;margin:0;flex:1;min-width:120px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;
+    box-shadow:var(--shadow);margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+  input,select,button{font-family:inherit;font-size:14px}
+  input[type=text],input[type=password],input[type=email]{width:100%;padding:9px 11px;
+    border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+  input:focus{outline:none;border-color:var(--brand)}
+  button{cursor:pointer;border:none;border-radius:8px;padding:9px 15px;
+    background:var(--brand);color:#fff;transition:.15s}
+  button:hover{background:var(--brand-d)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  button.sm{padding:5px 10px;font-size:12px}
+  button.danger{background:var(--warn)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .msg{padding:9px 12px;border-radius:8px;font-size:13px;margin:10px 0;display:none}
+  .msg.show{display:block}
+  .msg.err{background:rgba(220,38,38,.1);color:var(--warn)}
+  .msg.ok{background:rgba(22,163,74,.1);color:var(--ok)}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;background:transparent;color:var(--sub);border:1px solid var(--line)}
+  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .hidden{display:none!important}
+  .item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);
+    border-radius:9px;margin-bottom:8px}
+  .item .ic{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+  .item .info{flex:1;min-width:0}
+  .item .nm{font-weight:500;word-break:break-all}
+  .item .mt{font-size:11px;color:var(--sub);margin-top:2px}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;
+    color:var(--sub);cursor:pointer;transition:.15s}
+  .drop.hover{border-color:var(--brand);color:var(--brand)}
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px;display:none}
+  .bar i{display:block;height:100%;width:0;background:var(--brand);transition:.2s}
+  .empty{text-align:center;color:var(--sub);padding:28px 10px;font-size:14px}
+  .badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+  footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0}
+  @media(max-width:480px){.wrap{padding:12px}h1{font-size:18px}button{padding:8px 12px}}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+  <header>
+    <h1>📁 文件库</h1>
+    <span class="badge" id="roleBadge">未登录</span>
+    <button class="ghost sm" id="themeBtn">🌙</button>
+    <button class="ghost sm hidden" id="logoutBtn">退出</button>
+  </header>
+
+  <!-- 登录区 -->
+  <div class="card" id="authCard">
+    <div class="tabs">
+      <button id="tabLogin" class="on">登录</button>
+      <button id="tabReg">注册</button>
+    </div>
+    <div id="regExtra" class="hidden">
+      <label>邀请码（填对即成为正式用户，可上传）</label>
+      <input type="text" id="invite" placeholder="留空则注册为普通用户">
+    </div>
+    <label>邮箱</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="username">
+    <label>密码</label>
+    <input type="password" id="pwd" placeholder="至少 6 位" autocomplete="current-password">
+    <div class="msg" id="authMsg"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="submitAuth">登录</button>
+    </div>
+  </div>
+
+  <!-- 上传区（仅正式用户） -->
+  <div class="card hidden" id="upCard">
+    <label>上传到文件夹（可选）</label>
+    <input type="text" id="dir" placeholder="例如：KET资料">
+    <div class="drop" id="drop" style="margin-top:10px">
+      📥 点击选择文件，或把文件拖到这里<br>
+      <span style="font-size:12px">单文件 ≤ 4.5MB · 支持 pdf/doc/xls/ppt/zip/图片</span>
+    </div>
+    <input type="file" id="file" class="hidden">
+    <div class="bar" id="bar"><i></i></div>
+    <div class="msg" id="upMsg"></div>
+  </div>
+
+  <!-- 文件列表 -->
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <input type="text" id="q" placeholder="搜索文件名…" style="flex:1;min-width:140px">
+      <button class="ghost sm" id="reload">刷新</button>
+    </div>
+    <div class="msg" id="listMsg"></div>
+    <div id="list"><div class="empty">加载中…</div></div>
+  </div>
+
+  <footer>文件库 · Netlify + Identity + Blobs</footer>
+</div>
+
+<script>
+/* ============ 配置：改成你的 Netlify Identity 端点 ============ */
+var IDENTITY_URL = '';   // 例如 'https://ho.nanpuxi.top/.netlify/identity'
+/* ========================================================== */
+
+var $ = function(id){ return document.getElementById(id); };
+var state = { token:null, user:null, isContrib:false, files:[] };
+
+function show(el, msg, type){
+  el.textContent = msg;
+  el.className = 'msg show' + (type ? ' ' + type : '');
+}
+function hide(el){ el.className = 'msg'; }
+
+/* 主题 */
+(function(){
+  var t = localStorage.getItem('npx-theme') || 'light';
+  document.body.setAttribute('data-theme', t);
+  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+})();
+$('themeBtn').onclick = function(){
+  var cur = document.body.getAttribute('data-theme');
+  var n = cur === 'dark' ? 'light' : 'dark';
+  document.body.setAttribute('data-theme', n);
+  localStorage.setItem('npx-theme', n);
+  $('themeBtn').textContent = n === 'dark' ? '☀️' : '🌙';
+};
+
+/* Tab 切换 */
+$('tabLogin').onclick = function(){ setTab('login'); };
+$('tabReg').onclick   = function(){ setTab('reg'); };
+function setTab(mode){
+  var reg = mode === 'reg';
+  $('tabLogin').classList.toggle('on', !reg);
+  $('tabReg').classList.toggle('on', reg);
+  $('regExtra').classList.toggle('hidden', !reg);
+  $('submitAuth').textContent = reg ? '注册' : '登录';
+  hide($('authMsg'));
+}
+
+/* 存储 */
+function saveSession(s){
+  try{
+    if (s) localStorage.setItem('npx-sess', JSON.stringify(s));
+    else localStorage.removeItem('npx-sess');
+  }catch(e){}
+}
+function loadSession(){
+  try{ return JSON.parse(localStorage.getItem('npx-sess') || 'null'); }catch(e){ return null; }
+}
+
+/* 鉴权请求 */
+function api(path, opts){
+  opts = opts || {};
+  var h = opts.headers || {};
+  if (state.token) h['Authorization'] = 'Bearer ' + state.token;
+  return fetch(path, { method: opts.method || 'GET', headers: h, body: opts.body })
+    .then(function(r){ return r.json().then(function(d){ return { status:r.status, data:d }; }); });
+}
+
+/* 登录 / 注册 */
+$('submitAuth').onclick = function(){
+  var email = $('email').value.trim();
+  var pwd = $('pwd').value;
+  var isReg = $('tabReg').classList.contains('reg') || $('tabReg').classList.contains('on') && $('regExtra').classList.contains('hidden') === false;
+  if (!email || !pwd){ show($('authMsg'), '请填写邮箱和密码', 'err'); return; }
+  if (pwd.length < 6){ show($('authMsg'), '密码至少 6 位', 'err'); return; }
+
+  if (isReg){
+    var body = { email: email, password: pwd };
+    var code = $('invite').value.trim();
+    if (code) body.invite_code = code;
+    api(IDENTITY_URL + '/signup', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      if (r.status === 200 || r.status === 201){
+        show($('authMsg'), '注册成功，请查收验证邮件后登录', 'ok');
+        setTab('login');
+      } else {
+        show($('authMsg'), (r.data && r.data.msg) || '注册失败', 'err');
+      }
+    }).catch(function(){ show($('authMsg'), '网络错误，检查 Identity 是否开启', 'err'); });
+  } else {
+    var form = 'grant_type=password&username=' + encodeURIComponent(email) +
+               '&password=' + encodeURIComponent(pwd);
+    fetch(IDENTITY_URL + '/token', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+      body: form
+    }).then(function(r){ return r.json().then(function(d){ return { status:r.status, data:d }; }); })
+      .then(function(r){
+        if (r.status === 200 && r.data.access_token){
+          state.token = r.data.access_token;
+          state.user  = { email: email };
+          saveSession({ token: state.token, email: email });
+          onLogin();
+        } else {
+          show($('authMsg'), (r.data && (r.data.msg || r.data.error)) || '登录失败', 'err');
+        }
+      }).catch(function(){ show($('authMsg'), '网络错误，检查 Identity 是否开启', 'err'); });
+  }
+};
+
+$('logoutBtn').onclick = function(){
+  saveSession(null);
+  state.token = null; state.user = null; state.isContrib = false;
+  $('authCard').classList.remove('hidden');
+  $('upCard').classList.add('hidden');
+  $('logoutBtn').classList.add('hidden');
+  $('roleBadge').textContent = '未登录';
+  $('list').innerHTML = '<div class="empty">已退出</div>';
+};
+
+function onLogin(){
+  $('authCard').classList.add('hidden');
+  $('logoutBtn').classList.remove('hidden');
+  $('roleBadge').textContent = state.user.email;
+  loadFiles();
+}
+
+/* 文件列表 */
+function icon(name){
+  var e = (name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+  if (e === '.pdf') return '📕';
+  if (['.doc','.docx'].indexOf(e) >= 0) return '📘';
+  if (['.xls','.xlsx','.csv'].indexOf(e) >= 0) return '📗';
+  if (['.ppt','.pptx'].indexOf(e) >= 0) return '📙';
+  if (['.zip','.rar','.7z'].indexOf(e) >= 0) return '🗜️';
+  if (['.png','.jpg','.jpeg','.gif','.webp'].indexOf(e) >= 0) return '🖼️';
+  return '📄';
+}
+function size(n){
+  if (!n && n !== 0) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n/1024).toFixed(0) + ' KB';
+  return (n/1048576).toFixed(1) + ' MB';
+}
+function fmtDate(s){
+  if (!s) return '';
+  try{ return new Date(s).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
+  catch(e){ return ''; }
+}
+
+function loadFiles(){
+  hide($('listMsg'));
+  $('list').innerHTML = '<div class="empty">加载中…</div>';
+  api('/api/files').then(function(r){
+    if (r.status === 401){ $('logoutBtn').click(); return; }
+    if (!r.data.ok){ show($('listMsg'), r.data.message || '加载失败', 'err'); return; }
+    state.files = r.data.files || [];
+    render();
+  }).catch(function(){ show($('listMsg'), '网络错误', 'err'); });
+}
+
+function render(){
+  var q = $('q').value.trim().toLowerCase();
+  var fs = q ? state.files.filter(function(f){ return (f.name||'').toLowerCase().indexOf(q) >= 0; }) : state.files;
+  if (!fs.length){
+    $('list').innerHTML = '<div class="empty">' + (q ? '没有匹配的文件' : '还没有文件') + '</div>';
+    return;
+  }
+  $('list').innerHTML = fs.map(function(f){
+    return '<div class="item">' +
+      '<div class="ic">' + icon(f.name) + '</div>' +
+      '<div class="info"><div class="nm">' + escapeHtml(f.name) + '</div>' +
+      '<div class="mt">' + size(f.size) + ' · ' + fmtDate(f.uploadedAt) + (f.dir ? ' · ' + escapeHtml(f.dir) : '') + '</div></div>' +
+      '<button class="sm" data-dl="' + f.key + '">下载</button>' +
+      (state.isContrib ? '<button class="sm danger" data-del="' + f.key + '">删</button>' : '') +
+      '</div>';
+  }).join('');
+}
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+  });
+}
+
+$('list').addEventListener('click', function(e){
+  var dl = e.target.getAttribute('data-dl');
+  var de = e.target.getAttribute('data-del');
+  if (dl){
+    api('/api/download?key=' + encodeURIComponent(dl)).then(function(r){
+      if (!r.data.ok){ alert(r.data.message || '下载失败'); return; }
+      var a = document.createElement('a');
+      a.href = r.data.url; a.download = r.data.name || '';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  if (de){
+    if (!confirm('确认删除这个文件？')) return;
+    api('/api/delete', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ key: de }) }).then(function(r){
+      if (!r.data.ok){ alert(r.data.message || '删除失败'); return; }
+      loadFiles();
+    });
+  }
+});
+$('q').oninput = render;
+$('reload').onclick = loadFiles;
+
+/* 上传 */
+$('drop').onclick = function(){ $('file').click(); };
+$('file').onchange = function(){ if (this.files[0]) upload(this.files[0]); };
+var dz = $('drop');
+['dragenter','dragover'].forEach(function(ev){
+  dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('hover'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('hover'); });
+});
+dz.addEventListener('drop', function(e){
+  var f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) upload(f);
+});
+
+function upload(file){
+  if (file.size > 4.5 * 1024 * 1024){ show($('upMsg'), '文件超过 4.5MB，请压缩后再传', 'err'); return; }
+  $('bar').style.display = 'block';
+  $('bar').firstElementChild.style.width = '10%';
+  var fd = new FormData();
+  fd.append('file', file);
+  fd.append('dir', $('dir').value.trim());
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/upload');
+  xhr.setRequestHeader('Authorization', 'Bearer ' + state.token);
+  xhr.upload.onprogress = function(e){
+    if (e.lengthComputable) $('bar').firstElementChild.style.width = Math.round(e.loaded/e.total*95) + '%';
+  };
+  xhr.onload = function(){
+    $('bar').style.display = 'none';
+    $('bar').firstElementChild.style.width = '0';
+    try{
+      var d = JSON.parse(xhr.responseText);
+      if (xhr.status === 200 && d.ok){ show($('upMsg'), '✅ 已上传：' + d.name, 'ok'); $('file').value=''; loadFiles(); }
+      else show($('upMsg'), d.message || '上传失败', 'err');
+    }catch(e){ show($('upMsg'), '上传失败', 'err'); }
+  };
+  xhr.onerror = function(){ $('bar').style.display='none'; show($('upMsg'), '网络错误', 'err'); };
+  xhr.send(fd);
+}
+
+/* 启动：恢复会话 + 判断角色 */
+(function init(){
+  var s = loadSession();
+  if (s && s.token){
+    state.token = s.token;
+    state.user  = { email: s.email };
+    onLogin();
+    // 检查是否正式用户（能拉到 /api/files 说明已登录；上传权限由服务端判定）
+    api('/api/files').then(function(r){
+      if (r.status === 401){ $('logoutBtn').click(); return; }
+      state.isContrib = true;  // 服务端会在上传时再校验一次，这里只控制 UI
+      $('upCard').classList.remove('hidden');
+      $('roleBadge').textContent = s.email + ' · 正式';
+      loadFiles();
+    });
+    state.isContrib = true;
+    $('upCard').classList.remove('hidden');
+  } else {
+    $('list').innerHTML = '<div class="empty">请先登录</div>';
+  }
+})();
+</script>
+</body>
+</html>

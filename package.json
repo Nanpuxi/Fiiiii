@@ -1,0 +1,12 @@
+{
+  "name": "nanpuxi-files",
+  "version": "1.0.0",
+  "private": true,
+  "description": "零成本国内可直连的私有文件库",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.33.0"
+  }
+}

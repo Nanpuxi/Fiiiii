@@ -1,0 +1,24 @@
+[build]
+  publish = "public"
+  command = "true"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# 上传体积上限：Netlify Functions 请求体硬顶 6MB，二进制约 4.5MB
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# 所有路由回落到单页
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  framework = "#static"
+  port = 8888
